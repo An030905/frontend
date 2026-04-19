@@ -1,29 +1,27 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import Toast from '../../components/Toast.jsx'
 import DashboardSidebar from '../../components/DashboardSidebar.jsx'
 import { createCompanyJob } from '../../api/companyService.js'
 import { loadHardcodedMock } from '../../data/hardcodedClient.js'
 
 export default function EmployerRecruitmentDashboard() {
   const navigate = useNavigate()
-  const [steps, setSteps] = useState([])
   const [options, setOptions] = useState({ departments: [], levels: [], experienceOptions: [], workModes: [], packageOptions: [] })
   const [form, setForm] = useState(null)
-  const [currentStep, setCurrentStep] = useState(1)
   const [loading, setLoading] = useState(false)
+  const [toast, setToast] = useState(null)
 
   useEffect(() => {
     const loadData = async () => {
       const mock = await loadHardcodedMock()
       const data = mock?.employerRecruitment || {}
-      setSteps(data.steps || [])
       setOptions(data.options || { departments: [], levels: [], experienceOptions: [], workModes: [], packageOptions: [] })
       setForm(data.initialForm || null)
     }
     loadData().catch(() => setForm(null))
   }, [])
 
-  const canNext = currentStep < steps.length
   const salaryLabel = useMemo(() => {
     if (!form) return ''
     if (form.negotiable) return 'Thoa thuan'
@@ -49,7 +47,12 @@ export default function EmployerRecruitmentDashboard() {
         quantity: Number(form.openings || 1),
         expired_at: new Date(form.deadline).toISOString()
       })
-      navigate('/employer-job-list')
+      setToast({ type: 'success', message: 'Dang tin thanh cong.' })
+      setTimeout(() => {
+        navigate('/employer-job-list')
+      }, 1000)
+    } catch (error) {
+      setToast({ type: 'error', message: error.message || 'Khong the dang tin job.' })
     } finally {
       setLoading(false)
     }
@@ -59,10 +62,11 @@ export default function EmployerRecruitmentDashboard() {
 
   return (
     <div className="bg-[#f7f9fc] text-on-surface">
+      <Toast toast={toast} onClose={() => setToast(null)} />
       <DashboardSidebar activeKey="post-job" />
       <main className="ml-64 min-h-screen p-5">
         <h1 className="mb-3 text-[30px] font-bold">Employer Recruitment</h1>
-        <p className="mb-4 text-sm text-slate-500">Buoc {currentStep}/{steps.length || 1}: {steps.find((s) => s.id === currentStep)?.label || ''}</p>
+        <p className="mb-4 text-sm text-slate-500">Nhap thong tin job va luu de dang tin len he thong.</p>
 
         <section className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm md:grid-cols-2">
           <input className="h-10 rounded-lg border border-slate-300 px-3" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Tieu de cong viec" />
@@ -95,8 +99,6 @@ export default function EmployerRecruitmentDashboard() {
         </section>
 
         <div className="mt-4 flex gap-2">
-          <button className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm" disabled={currentStep <= 1} onClick={() => setCurrentStep((s) => Math.max(1, s - 1))}>Back</button>
-          <button className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm" disabled={!canNext} onClick={() => setCurrentStep((s) => Math.min(steps.length, s + 1))}>Next</button>
           <button className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60" disabled={loading} onClick={submit}>{loading ? 'Dang luu...' : 'Luu job'}</button>
         </div>
       </main>

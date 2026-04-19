@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { adminLogin } from '../../api/adminService.js'
+import { adminLogin, getAdminMe } from '../../api/adminService.js'
 
 export default function AdminLogin() {
   const navigate = useNavigate()
@@ -8,6 +8,12 @@ export default function AdminLogin() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    getAdminMe()
+      .then(() => navigate('/admin/dashboard', { replace: true }))
+      .catch(() => {})
+  }, [navigate])
 
   const handleSubmit = async (event) => {
     event.preventDefault()

@@ -1,7 +1,12 @@
-import { Link, useLocation } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { adminLogout, getAdminMe } from '../api/adminService.js'
 
 export default function AdminLayout({ title, subtitle, children }) {
   const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const [adminMe, setAdminMe] = useState(null)
+  const [authLoading, setAuthLoading] = useState(true)
   const navItems = [
     { key: 'dashboard', label: 'Dashboard', to: '/admin/dashboard', icon: 'dashboard' },
     { key: 'users', label: 'Users', to: '/admin/users', icon: 'group' },
@@ -10,6 +15,41 @@ export default function AdminLayout({ title, subtitle, children }) {
     { key: 'user-dashboard', label: 'Ve nguoi dung', to: '/dashboard', icon: 'person' },
     { key: 'employer-dashboard', label: 'Ve nha tuyen dung', to: '/employer-dashboard', icon: 'business_center' },
   ]
+
+  useEffect(() => {
+    let mounted = true
+
+    getAdminMe()
+      .then((profile) => {
+        if (mounted) {
+          setAdminMe(profile)
+          setAuthLoading(false)
+        }
+      })
+      .catch(() => {
+        if (mounted) {
+          setAuthLoading(false)
+          navigate('/admin/login', { replace: true })
+        }
+      })
+
+    return () => {
+      mounted = false
+    }
+  }, [navigate])
+
+  const handleLogout = async () => {
+    await adminLogout()
+    navigate('/admin/login', { replace: true })
+  }
+
+  if (authLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#f6f8fb] px-6 text-sm font-semibold text-slate-500">
+        Dang kiem tra phien admin...
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-screen bg-[#f6f8fb] text-slate-900">
@@ -43,9 +83,20 @@ export default function AdminLayout({ title, subtitle, children }) {
       </aside>
 
       <main className="ml-64 min-h-screen p-5">
-        <header className="mb-6">
-          <h1 className="text-3xl font-extrabold">{title}</h1>
-          <p className="mt-1 text-sm text-slate-500">{subtitle}</p>
+        <header className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+          <div>
+            <h1 className="text-3xl font-extrabold">{title}</h1>
+            <p className="mt-1 text-sm text-slate-500">{subtitle}</p>
+          </div>
+          <div className="flex items-center gap-3 self-start rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+            <div>
+              <p className="text-sm font-bold text-slate-900">{adminMe?.fullName || 'Admin'}</p>
+              <p className="text-xs text-slate-500">{adminMe?.email || 'admin@example.com'}</p>
+            </div>
+            <button type="button" onClick={handleLogout} className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-bold text-white">
+              Logout
+            </button>
+          </div>
         </header>
         {children}
       </main>

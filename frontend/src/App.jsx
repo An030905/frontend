@@ -157,6 +157,12 @@ export default function App() {
 
               {userMenuOpen && (
                 <div className="absolute right-0 top-11 z-50 w-52 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg">
+                  <Link to="/user/profile" className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50" onClick={() => setUserMenuOpen(false)}>
+                    Profile
+                  </Link>
+                  <Link to="/user/settings" className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50" onClick={() => setUserMenuOpen(false)}>
+                    Cai dat
+                  </Link>
                   <Link to="/dashboard" className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50" onClick={() => setUserMenuOpen(false)}>
                     Nguoi dung
                   </Link>

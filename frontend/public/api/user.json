@@ -1,0 +1,56 @@
+{
+  "me": {
+    "_id": "u-current",
+    "username": "pham32",
+    "fullName": "Pham Minh Duc",
+    "email": "pham32@example.com",
+    "avatar": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=240&h=240&fit=crop",
+    "headline": "Lap trinh vien Frontend",
+    "bio": "Frontend developer tap trung vao React, Vite va giao dien hien dai.",
+    "address": "Thu Duc, TP. Ho Chi Minh",
+    "phone": "+84 912 345 678",
+    "birthDate": "2001-07-15",
+    "skills": ["React", "Vite", "Tailwind CSS", "REST API"],
+    "goals": "Toi uu trai nghiem nguoi dung, xay dung giao dien nhanh, de mo rong va phu hop san pham thuc te.",
+    "hobbies": ["Doc sach", "Nhiep anh", "Chay bo"],
+    "education": [
+      {
+        "school": "Dai hoc Cong nghe TP. Ho Chi Minh",
+        "degree": "Cong nghe thong tin",
+        "startYear": "2019",
+        "endYear": "2023",
+        "details": [
+          "Tot nghiep loai Gioi",
+          "Do an tot nghiep ve xay dung nen tang quan ly CV online"
+        ]
+      }
+    ],
+    "experience": [
+      {
+        "company": "Nova Tech Studio",
+        "role": "Frontend Developer",
+        "startYear": "2023",
+        "endYear": "Nay",
+        "details": [
+          "Phat trien dashboard React cho he thong quan tri noi bo",
+          "Chuan hoa component va tai su dung UI theo design system",
+          "Toi uu hieu nang trang va cai thien diem Lighthouse"
+        ]
+      },
+      {
+        "company": "Pixel Commerce",
+        "role": "Frontend Intern",
+        "startYear": "2022",
+        "endYear": "2023",
+        "details": [
+          "Ho tro xay dung giao dien e-commerce bang React va Tailwind",
+          "Tich hop API san pham, gio hang va trang chi tiet"
+        ]
+      }
+    ],
+    "email_verified": false
+  },
+  "setting": {
+    "phone": "+84 912 345 678"
+  }
+}

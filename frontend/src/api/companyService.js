@@ -35,6 +35,31 @@ async function getStoredCompanyJobs() {
   return jobs
 }
 
+function normalizeText(value) {
+  return String(value || '').trim().toLowerCase()
+}
+
+function filterByKeyword(items, keyword) {
+  const query = normalizeText(keyword)
+  if (!query) return items
+
+  return items.filter((job) => {
+    const haystack = [
+      job.title,
+      job.description,
+      job.location,
+      job.job_type,
+      job.level,
+      ...(Array.isArray(job.skills) ? job.skills : []),
+      ...(Array.isArray(job.category) ? job.category : []),
+    ]
+      .join(' ')
+      .toLowerCase()
+
+    return haystack.includes(query)
+  })
+}
+
 function normalizePayloadToMockJob(payload = {}, id) {
   return {
     _id: String(id),
@@ -90,10 +115,21 @@ export async function getCompanyJobs(params = {}) {
   const page = Number(params.page) || 1
   const limit = Number(params.limit) || 20
   const status = params.status ? String(params.status) : ''
+  const keyword = params.keyword ? String(params.keyword) : ''
   const jobs = await getStoredCompanyJobs()
-  const filtered = status ? jobs.filter((job) => job.status === status) : jobs
+  const mock = await loadCompanyMock()
+  const applications = Array.isArray(mock.applications) ? mock.applications : []
+  let filtered = status ? jobs.filter((job) => job.status === status) : jobs
+  filtered = filterByKeyword(filtered, keyword)
   const start = (page - 1) * limit
-  const items = filtered.slice(start, start + limit)
+  const items = filtered.slice(start, start + limit).map((job) => {
+    const jobId = String(job._id || job.id || '')
+    const applicantCount = applications.filter((item) => String(item.job_id) === jobId).length
+    return {
+      ...job,
+      applicant_count: applicantCount,
+    }
+  })
 
   return {
     items,
@@ -101,8 +137,33 @@ export async function getCompanyJobs(params = {}) {
       page,
       limit,
       total: filtered.length,
+      total_pages: Math.max(1, Math.ceil(filtered.length / limit)),
     },
   }
+}
+
+export async function updateCompanyJobStatus(jobId, status) {
+  const jobs = await getStoredCompanyJobs()
+  const allowed = ['draft', 'open', 'paused', 'closed']
+  if (!allowed.includes(String(status))) {
+    throw new Error('Trang thai job khong hop le.')
+  }
+
+  let updatedJob = null
+  const nextJobs = jobs.map((job) => {
+    const currentId = String(job._id || job.id || '')
+    if (currentId !== String(jobId)) return job
+    updatedJob = {
+      ...job,
+      status,
+      updated_at: new Date().toISOString(),
+    }
+    return updatedJob
+  })
+
+  writeStorageJson(COMPANY_JOBS_STORAGE_KEY, nextJobs)
+  if (!updatedJob) throw new Error('Khong tim thay job can cap nhat trang thai.')
+  return { status: 'success', data: { job: updatedJob } }
 }
 
 export async function getCompanyJobApplications(jobId, status, page = 1, limit = 20) {

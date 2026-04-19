@@ -15,6 +15,9 @@ import AuthPortal from './pages/AuthPortal.jsx'
 import JobDetail from './pages/JobDetail.jsx'
 import Discussions from './pages/Discussions.jsx'
 import Favorites from './pages/Favorites.jsx'
+import UserProfileEdit from './pages/UserProfileEdit.jsx'
+import UserPublicProfile from './pages/UserPublicProfile.jsx'
+import UserSettings from './pages/UserSettings.jsx'
 import EmployerOverviewDashboard from './pages/tuyen-dung/EmployerOverviewDashboard.jsx'
 import EmployerRecruitmentDashboard from './pages/tuyen-dung/EmployerRecruitmentDashboard.jsx'
 import EmployerJobList from './pages/tuyen-dung/EmployerJobList.jsx'
@@ -59,6 +62,10 @@ createRoot(document.getElementById('root')).render(
         <Route path="/job-detail/:id" element={<JobDetail />} />
         <Route path="/discussions" element={<Discussions />} />
         <Route path="/favorites" element={<Favorites />} />
+        <Route path="/user/profile" element={<UserPublicProfile />} />
+        <Route path="/user/profile/edit" element={<UserProfileEdit />} />
+        <Route path="/user/profile/:id" element={<UserPublicProfile />} />
+        <Route path="/user/settings" element={<UserSettings />} />
         <Route path="/admin/login" element={<AdminLogin />} />
         <Route path="/admin/dashboard" element={<AdminDashboard />} />
         <Route path="/admin/users" element={<AdminUsers />} />
